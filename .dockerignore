@@ -1,0 +1,11 @@
+.env
+.git
+.github
+.claude
+.codex
+.idea
+.vscode
+node_modules
+vendor
+storage/logs
+bootstrap/cache/*.php
