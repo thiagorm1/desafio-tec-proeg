@@ -1,35 +1,29 @@
 # API de Gerenciamento de Projetos e Tarefas
 
-API REST desenvolvida em PHP/Laravel para o desafio técnico da UFPA. O sistema permitirá que usuários gerenciem seus projetos, tarefas e categorias.
+API REST em Laravel para o desafio técnico da PROEG/UFPA. Cada usuário possui seus próprios projetos, tarefas e categorias; tokens Sanctum protegem todos os recursos privados.
 
 ## Tecnologias
 
-- PHP 8.2+
+- PHP 8.5+
 - Laravel 13
-- SQLite no desenvolvimento inicial
-- MySQL configurável por ambiente
+- Laravel Sanctum
+- SQLite para desenvolvimento local
+- Docker, Nginx e MySQL 8.4
 
-## Estrutura
+## Recursos
 
-```text
-app/
-  Http/Controllers/Api/  # Endpoints REST
-  Models/                # Modelos Eloquent
-database/migrations/     # Estrutura do banco de dados
-routes/api.php           # Rotas da API
-```
-
-## Requisitos
-
-- PHP 8.2 ou superior
-- Composer 2
-- Opcional: Docker Desktop
+- Cadastro, login, logout e perfil autenticado.
+- CRUD de projetos, tarefas e categorias.
+- Relação muitos-para-muitos entre tarefas e categorias.
+- Filtros de tarefas por projeto, status, prioridade e prazo.
+- Policies que isolam os dados de cada usuário.
+- OpenAPI inicial e collection Postman.
 
 ## Instalação local
 
 ```bash
-git clone <url-do-repositorio>
-cd api
+git clone https://github.com/thiagorm1/desafio-tec-proeg.git
+cd desafio-tec-proeg
 cp .env.example .env
 composer install
 php artisan key:generate
@@ -37,22 +31,9 @@ php artisan migrate
 php artisan serve
 ```
 
-A API estará disponível em `http://localhost:8000`.
+No PowerShell, substitua `cp` por `Copy-Item`. A API estará em `http://localhost:8000`.
 
-## Execução com Docker
-
-Enquanto o `docker-compose.yml` não é incluído (etapa posterior do projeto), é possível executar os comandos Laravel por meio da imagem oficial do Composer:
-
-```bash
-docker run --rm -v "${PWD}:/app" -w /app composer:2 php artisan migrate
-docker run --rm -p 8000:8000 -v "${PWD}:/app" -w /app composer:2 php artisan serve --host=0.0.0.0 --port=8000
-```
-
-No PowerShell, execute os comandos dentro desta pasta.
-
-## Banco de dados
-
-O padrão é SQLite, usando `database/database.sqlite`. Para MySQL, altere o `.env`:
+O banco padrão é SQLite, em `database/database.sqlite`. Para usar MySQL localmente, ajuste no `.env`:
 
 ```env
 DB_CONNECTION=mysql
@@ -63,24 +44,69 @@ DB_USERNAME=root
 DB_PASSWORD=
 ```
 
-Depois, crie o banco e execute `php artisan migrate`.
+## Docker
 
-## Rotas atuais
+```bash
+cp .env.example .env
+docker compose up -d --build
+docker compose exec app php artisan migrate --force
+```
 
-- `GET /api/projects`
-- `GET /api/tasks`
-- `GET /api/categories`
-- `GET /api/documentation`
-- `GET /api/documentation/openapi`
+A API ficará disponível em `http://localhost:8000`. O Compose fornece MySQL com banco `desafio_tecnico`, usuário `desafio` e senha `desafio_secret`. Para encerrar e remover os volumes:
 
-Os endpoints CRUD, autenticação, validações, testes e Docker Compose serão concluídos nas próximas etapas do plano.
+```bash
+docker compose down -v
+```
 
-## Testes
+## Autenticação
+
+Registre um usuário ou faça login e envie o token em todas as rotas privadas:
+
+```http
+Authorization: Bearer <token>
+```
+
+| Método | Rota | Descrição |
+| --- | --- | --- |
+| POST | `/api/register` | Cria uma conta e retorna token |
+| POST | `/api/login` | Autentica e retorna token |
+| POST | `/api/logout` | Revoga os tokens do usuário |
+| GET | `/api/me` | Retorna o perfil autenticado |
+| GET, POST | `/api/projects` | Lista/cria projetos |
+| GET, PATCH, DELETE | `/api/projects/{project}` | Consulta/altera/exclui projeto |
+| GET, POST | `/api/tasks` | Lista/cria tarefas |
+| GET, PATCH, DELETE | `/api/tasks/{task}` | Consulta/altera/exclui tarefa |
+| GET, POST | `/api/categories` | Lista/cria categorias |
+| GET, PATCH, DELETE | `/api/categories/{category}` | Consulta/altera/exclui categoria |
+
+### Filtros de tarefas
+
+Use parâmetros opcionais em `GET /api/tasks`:
+
+```text
+?project_id=1&status=pendente&priority=alta&due_date=2027-01-10
+```
+
+Valores aceitos:
+
+- Status: `pendente`, `em_andamento`, `concluida`.
+- Prioridade: `baixa`, `media`, `alta`.
+
+## Documentação e Postman
+
+- Resumo: `GET /api/documentation`
+- OpenAPI JSON: `GET /api/documentation/openapi`
+- Collection: [docs/postman/desafio-tec-proeg.postman_collection.json](docs/postman/desafio-tec-proeg.postman_collection.json)
+
+Após importar a collection, execute **Cadastrar** ou **Login**; ela salva automaticamente o token na variável `token`.
+
+## Testes e qualidade
 
 ```bash
 php artisan test
+./vendor/bin/pint --format agent
 ```
 
 ## Segurança
 
-O arquivo `.env` é ignorado pelo Git. Use `.env.example` como modelo de configuração e nunca publique credenciais reais.
+`.env` e o banco SQLite local não são versionados. Nunca publique credenciais reais. As rotas de login/cadastro possuem limitação de tentativas, e policies impedem acesso a dados de outros usuários.
