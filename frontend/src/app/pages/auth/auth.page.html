@@ -1,0 +1,50 @@
+<main class="access-layout">
+  <section class="access-panel" aria-label="Acesso ao portal">
+    <a class="brand" routerLink="/acesso" aria-label="Portal Acadêmico PROEG">
+      <span class="brand-mark" aria-hidden="true">P</span>
+      <span><strong>PROEG</strong><small>Portal Acadêmico</small></span>
+    </a>
+
+    <div class="login-block">
+      <div class="form-heading">
+        <p class="section-label">Gestão acadêmica</p>
+        <h1>{{ mode() === 'login' ? 'Acesse seu espaço de trabalho' : 'Crie seu espaço de trabalho' }}</h1>
+        <p>{{ mode() === 'login' ? 'Acompanhe projetos, tarefas e prazos em um único ambiente.' : 'Cadastre-se para organizar seus projetos e tarefas.' }}</p>
+      </div>
+
+      <form (ngSubmit)="submit()">
+        @if (mode() === 'register') {
+          <label>Nome completo<input [(ngModel)]="name" name="name" autocomplete="name" required /></label>
+        }
+        <label>E-mail<input [(ngModel)]="email" name="email" type="email" autocomplete="email" placeholder="nome@instituicao.br" required /></label>
+        <label class="password-label">Senha
+          <span class="password-field"><input [(ngModel)]="password" name="password" [type]="showPassword() ? 'text' : 'password'" autocomplete="current-password" placeholder="Digite sua senha" required minlength="8" /><button type="button" (click)="togglePassword()" [attr.aria-label]="showPassword() ? 'Ocultar senha' : 'Mostrar senha'">{{ showPassword() ? 'Ocultar' : 'Mostrar' }}</button></span>
+        </label>
+        @if (mode() === 'register') {
+          <label>Confirmação de senha<input [(ngModel)]="passwordConfirmation" name="passwordConfirmation" [type]="showPassword() ? 'text' : 'password'" autocomplete="new-password" required minlength="8" /></label>
+        }
+        @if (error()) { <p class="form-error" role="alert">{{ error() }}</p> }
+        <button class="primary-button" type="submit" [disabled]="loading()">{{ loading() ? 'Processando' : mode() === 'login' ? 'Entrar no portal' : 'Concluir cadastro' }}</button>
+      </form>
+
+      <div class="account-switch">
+        <span>{{ mode() === 'login' ? 'Ainda não tem conta?' : 'Já possui uma conta?' }}</span>
+        <button type="button" (click)="switchMode(mode() === 'login' ? 'register' : 'login')">{{ mode() === 'login' ? 'Criar acesso' : 'Entrar no portal' }}</button>
+      </div>
+    </div>
+
+    <footer>PROEG · Gerenciamento de Projetos e Tarefas</footer>
+  </section>
+
+  <section class="showcase" aria-label="Prévia do quadro de tarefas">
+    <div class="showcase-intro"><p>VISÃO DO AMBIENTE</p><h2>Organize atividades, prazos e categorias em um só lugar.</h2></div>
+    <div class="board-preview">
+      <div class="preview-header"><strong>QUADRO DE TAREFAS</strong><span>Projetos ativos</span></div>
+      <div class="preview-columns">
+        <section class="preview-column todo"><header><strong>Pendentes</strong><span>2</span></header><article><span class="tag planning">Planejamento</span><time>Prazo definido</time><h3>Definir etapas do projeto</h3></article><article><span class="tag academic">Acadêmico</span><time>Próxima atividade</time><h3>Registrar atividade de pesquisa</h3></article></section>
+        <section class="preview-column doing"><header><strong>Em andamento</strong><span>1</span></header><article class="featured"><span class="tag development">Desenvolvimento</span><time>Em progresso</time><h3>Estruturar a documentação</h3><p>Organizar requisitos e entregas do projeto.</p></article></section>
+        <section class="preview-column done"><header><strong>Concluídas</strong><span>1</span></header><article><span class="tag academic">Acadêmico</span><time>Finalizada</time><h3>Modelar os relacionamentos</h3></article></section>
+      </div>
+    </div>
+  </section>
+</main>
