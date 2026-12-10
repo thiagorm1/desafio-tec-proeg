@@ -24,6 +24,10 @@ class TaskResource extends JsonResource
             'due_date' => $this->due_date,
             'project' => ProjectResource::make($this->whenLoaded('project')),
             'categories' => CategoryResource::collection($this->whenLoaded('categories')),
+            'assignees' => $this->whenLoaded('assignees', fn () => $this->assignees->map(fn ($assignee) => [
+                'id' => $assignee->id,
+                'name' => $assignee->name,
+            ])->values()),
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
         ];

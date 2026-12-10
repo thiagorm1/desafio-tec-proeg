@@ -31,6 +31,8 @@ class StoreTaskRequest extends FormRequest
             'due_date' => ['required', 'date'],
             'category_ids' => ['nullable', 'array'],
             'category_ids.*' => ['integer', 'distinct', 'exists:categories,id'],
+            'assignees' => ['nullable', 'array', 'max:10'],
+            'assignees.*.name' => ['required', 'string', 'max:80'],
         ];
     }
 }

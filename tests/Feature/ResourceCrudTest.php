@@ -58,14 +58,20 @@ class ResourceCrudTest extends TestCase
             'priority' => 'alta',
             'due_date' => '2027-01-10 12:00:00',
             'category_ids' => [$categoryId],
+            'assignees' => [['name' => 'Marina Costa']],
         ]);
 
         $task->assertCreated()
             ->assertJsonPath('data.title', 'Criar autenticação')
-            ->assertJsonPath('data.categories.0.id', $categoryId);
+            ->assertJsonPath('data.categories.0.id', $categoryId)
+            ->assertJsonPath('data.assignees.0.name', 'Marina Costa');
         $this->assertDatabaseHas('category_task', [
             'category_id' => $categoryId,
             'task_id' => $task->json('data.id'),
+        ]);
+        $this->assertDatabaseHas('task_assignees', [
+            'task_id' => $task->json('data.id'),
+            'name' => 'Marina Costa',
         ]);
 
         Task::factory()->for($project)->create([
@@ -84,10 +90,12 @@ class ResourceCrudTest extends TestCase
         $this->patchJson("/api/tasks/{$taskId}", [
             'status' => 'concluida',
             'category_ids' => [],
+            'assignees' => [['name' => 'Thiago Moura']],
         ])
             ->assertOk()
             ->assertJsonPath('data.status', 'concluida')
-            ->assertJsonCount(0, 'data.categories');
+            ->assertJsonCount(0, 'data.categories')
+            ->assertJsonPath('data.assignees.0.name', 'Thiago Moura');
 
         $this->deleteJson("/api/tasks/{$taskId}")->assertNoContent();
         $this->assertDatabaseMissing('tasks', ['id' => $taskId]);

@@ -33,7 +33,7 @@ class TaskController extends Controller
             ->whereHas('project', function (Builder $query) use ($request): void {
                 $query->whereBelongsTo($request->user());
             })
-            ->with('categories')
+            ->with(['categories', 'assignees'])
             ->when($filters['project_id'] ?? null, function (Builder $query, int $projectId): void {
                 $query->where('project_id', $projectId);
             })
@@ -60,21 +60,23 @@ class TaskController extends Controller
         $data = $request->validated();
         $project = Project::query()->findOrFail($data['project_id']);
         $categoryIds = $data['category_ids'] ?? [];
+        $assignees = $data['assignees'] ?? [];
 
         $this->authorize('view', $project);
         $this->ensureCategoriesBelongToUser($categoryIds, $request);
 
-        $task = $project->tasks()->create(Arr::except($data, ['project_id', 'category_ids']));
+        $task = $project->tasks()->create(Arr::except($data, ['project_id', 'category_ids', 'assignees']));
         $task->categories()->sync($categoryIds);
+        $task->assignees()->createMany($assignees);
 
-        return (new TaskResource($task->load(['project', 'categories'])))->response()->setStatusCode(201);
+        return (new TaskResource($task->load(['project', 'categories', 'assignees'])))->response()->setStatusCode(201);
     }
 
     public function show(Task $task): TaskResource
     {
         $this->authorize('view', $task);
 
-        return new TaskResource($task->load(['project', 'categories']));
+        return new TaskResource($task->load(['project', 'categories', 'assignees']));
     }
 
     public function update(UpdateTaskRequest $request, Task $task): TaskResource
@@ -83,6 +85,7 @@ class TaskController extends Controller
 
         $data = $request->validated();
         $categoryIds = Arr::pull($data, 'category_ids');
+        $assignees = Arr::pull($data, 'assignees');
 
         if (array_key_exists('project_id', $data)) {
             $project = Project::query()->findOrFail($data['project_id']);
@@ -99,7 +102,12 @@ class TaskController extends Controller
             $task->categories()->sync($categoryIds);
         }
 
-        return new TaskResource($task->fresh()->load(['project', 'categories']));
+        if ($assignees !== null) {
+            $task->assignees()->delete();
+            $task->assignees()->createMany($assignees);
+        }
+
+        return new TaskResource($task->fresh()->load(['project', 'categories', 'assignees']));
     }
 
     public function destroy(Task $task): Response

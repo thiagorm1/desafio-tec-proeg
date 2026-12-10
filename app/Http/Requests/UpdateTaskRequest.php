@@ -31,6 +31,8 @@ class UpdateTaskRequest extends FormRequest
             'due_date' => ['sometimes', 'required', 'date'],
             'category_ids' => ['sometimes', 'array'],
             'category_ids.*' => ['integer', 'distinct', 'exists:categories,id'],
+            'assignees' => ['sometimes', 'array', 'max:10'],
+            'assignees.*.name' => ['required', 'string', 'max:80'],
         ];
     }
 }
