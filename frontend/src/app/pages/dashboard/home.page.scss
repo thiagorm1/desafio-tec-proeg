@@ -1,0 +1,32 @@
+.home-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .85rem; margin-top: 1.25rem; }
+.home-stats article, .status-overview, .project-summary, .upcoming-deadlines { border: 1px solid #dbe3ec; border-radius: .4rem; background: #fff; }
+.home-stats article { display: grid; gap: .4rem; padding: 1rem; }
+.home-stats span, .home-stats button { color: #64748b; font-size: .7rem; }
+.home-stats strong { font-size: 1.65rem; letter-spacing: -.05em; }
+.home-stats button, .project-summary header button, .upcoming-deadlines header button { width: fit-content; border: 0; background: transparent; padding: 0; color: #1d4ed8; font: inherit; font-size: .7rem; font-weight: 700; cursor: pointer; }
+.home-overview { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(15rem, .75fr); gap: 1rem; margin-top: 1rem; }
+.status-overview, .project-summary, .upcoming-deadlines { padding: 1rem; }
+.status-overview header, .project-summary header, .upcoming-deadlines header { display: flex; align-items: start; justify-content: space-between; gap: 1rem; padding-bottom: .8rem; border-bottom: 1px solid #e2e8f0; }
+.status-overview h2, .project-summary h2, .upcoming-deadlines h2 { margin: 0; font-size: .95rem; }
+.status-overview p, .upcoming-deadlines header p { margin: .3rem 0 0; color: #64748b; font-size: .72rem; }
+.status-overview header > strong { border-radius: 999px; background: #eff6ff; padding: .3rem .5rem; color: #1e40af; font-size: .68rem; }
+.status-bars { display: grid; gap: .85rem; padding-top: 1rem; }
+.status-bars > div { display: grid; grid-template-columns: 6.5rem 1fr 1.25rem; align-items: center; gap: .65rem; }
+.status-bars span, .status-bars strong { font-size: .72rem; }
+.status-bars i, .project-summary-row i { display: block; height: .45rem; overflow: hidden; border-radius: 99px; background: #e2e8f0; }
+.status-bars b, .project-summary-row i b { display: block; height: 100%; border-radius: inherit; }
+.status-bars .pending { background: #94a3b8; }.status-bars .progress { background: #1d4ed8; }.status-bars .complete { background: #15803d; }
+.project-summary > div { display: grid; gap: .75rem; padding-top: .9rem; }
+.project-summary-row { display: grid; grid-template-columns: 1fr auto; gap: .35rem .5rem; width: 100%; border: 0; background: transparent; padding: 0; color: #1e293b; text-align: left; cursor: pointer; }
+.project-summary-row span, .project-summary-row strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .72rem; }
+.project-summary-row strong { color: #64748b; font-size: .67rem; }
+.project-summary-row i { grid-column: 1 / -1; }.project-summary-row i b { background: #1d4ed8; }
+.upcoming-deadlines { margin-top: 1rem; }
+.deadline-list { display: grid; }
+.deadline-list article { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .85rem 0; border-bottom: 1px solid #eef2f7; }
+.deadline-list article:last-child { border-bottom: 0; }
+.deadline-list article > div:first-child { min-width: 0; }.deadline-list h3 { margin: 0; font-size: .8rem; }.deadline-list p { margin: .25rem 0 0; color: #64748b; font-size: .68rem; }
+.deadline-tags { display: flex; flex-wrap: wrap; gap: .3rem; margin-top: .4rem; }.deadline-tags span { border-radius: .2rem; background: #e2e8f0; padding: .18rem .3rem; color: #475569; font-size: .6rem; font-weight: 700; }
+.deadline-action { display: flex; align-items: center; gap: .75rem; flex: none; }.deadline-action time { color: #64748b; font-size: .68rem; }.deadline-action button { border: 1px solid #cbd5e1; border-radius: .25rem; background: #fff; padding: .35rem .5rem; color: #1d4ed8; font: inherit; font-size: .67rem; font-weight: 700; cursor: pointer; }
+@media (max-width: 900px) { .home-stats { grid-template-columns: repeat(2, 1fr); }.home-overview { grid-template-columns: 1fr; } }
+@media (max-width: 600px) { .home-stats { grid-template-columns: 1fr; }.deadline-list article { align-items: start; flex-direction: column; }.deadline-action { width: 100%; justify-content: space-between; }.status-bars > div { grid-template-columns: 5.5rem 1fr 1.25rem; } }

@@ -1,0 +1,36 @@
+.project-create-form { display: grid; grid-template-columns: minmax(14rem, .7fr) 1fr; gap: 1.5rem; margin: 1.25rem 0; padding: 1rem; border: 1px solid #dbe3ec; border-radius: .4rem; background: #fff; }
+.project-create-form h2 { margin: 0; font-size: 1rem; }
+.project-create-form p { margin: .4rem 0 0; color: #64748b; font-size: .78rem; line-height: 1.45; }
+.project-create-form form { display: grid; grid-template-columns: 1fr auto; gap: .6rem; }
+.project-create-form input, .project-create-form textarea, .project-toolbar input { min-width: 0; border: 1px solid #cbd5e1; border-radius: .28rem; padding: .58rem .65rem; background: #fff; font: inherit; font-size: .78rem; }
+.project-create-form textarea { grid-column: 1 / -1; min-height: 4rem; resize: vertical; }
+.project-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem 0; border-bottom: 1px solid #e2e8f0; }
+.project-toolbar label { position: relative; }
+.project-toolbar label span { position: absolute; left: -9999px; }
+.project-toolbar input { width: 15rem; }
+.project-filter-chips { display: flex; flex-wrap: wrap; gap: .4rem; }
+.project-filter-chips button { border: 1px solid #cbd5e1; border-radius: 999px; background: #fff; padding: .4rem .65rem; color: #475569; font: inherit; font-size: .72rem; cursor: pointer; }
+.project-filter-chips button.active { border-color: #1d4ed8; background: #1d4ed8; color: #fff; }
+.project-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-top: 1.25rem; }
+.project-card { display: flex; flex-direction: column; justify-content: space-between; gap: 1.25rem; min-height: 17rem; border: 1px solid #dbe3ec; border-radius: .4rem; background: #fff; padding: 1.1rem; transition: border-color .15s ease, transform .15s ease; }
+.project-card:hover { border-color: #1d4ed8; transform: translateY(-2px); }
+.project-card-top, .project-progress > div:first-child, .project-card-footer, .project-actions { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
+.project-stage { border-radius: .2rem; background: #dbeafe; padding: .22rem .4rem; color: #1e40af; font-size: .65rem; font-weight: 700; }
+.project-stage.planning { background: #e2e8f0; color: #475569; }
+.project-stage.done { background: #dcfce7; color: #166534; }
+.project-card time { color: #64748b; font-size: .67rem; white-space: nowrap; }
+.project-card h2 { margin: .9rem 0 0; font-size: 1.02rem; letter-spacing: -.02em; }
+.project-card p { margin: .45rem 0 0; color: #64748b; font-size: .78rem; line-height: 1.5; }
+.project-progress { border-top: 1px solid #e2e8f0; padding-top: .85rem; }
+.project-progress span { color: #64748b; font-size: .7rem; }
+.project-progress strong { font-size: .7rem; }
+.progress-track { height: .42rem; margin-top: .45rem; overflow: hidden; border-radius: 999px; background: #e2e8f0; }
+.progress-track i { display: block; height: 100%; border-radius: inherit; background: #1d4ed8; transition: width .2s ease; }
+.project-tags { display: flex; flex-wrap: wrap; gap: .3rem; min-width: 0; }
+.project-tags span { overflow: hidden; max-width: 6rem; border-radius: .2rem; background: #e2e8f0; padding: .2rem .35rem; color: #475569; text-overflow: ellipsis; white-space: nowrap; font-size: .61rem; font-weight: 700; }
+.project-tags .no-tag { background: transparent; padding-left: 0; color: #94a3b8; font-weight: 500; }
+.project-actions button { border: 0; background: transparent; padding: .25rem; color: #1d4ed8; font: inherit; font-size: .7rem; font-weight: 700; cursor: pointer; }
+.project-actions .remove-project { color: #991b1b; }
+.project-empty { grid-column: 1 / -1; padding: 2rem; text-align: center; }
+@media (max-width: 780px) { .project-toolbar { align-items: start; flex-direction: column; } .project-toolbar input { width: 100%; } .project-grid { grid-template-columns: 1fr; } }
+@media (max-width: 600px) { .project-create-form { grid-template-columns: 1fr; } .project-create-form form { grid-template-columns: 1fr; } .project-create-form textarea { grid-column: auto; } .project-card-footer { align-items: start; flex-direction: column; } .project-actions { width: 100%; justify-content: start; } }

@@ -1,0 +1,19 @@
+.view-transition {
+  animation: view-enter .22s cubic-bezier(.2, .75, .25, 1) both;
+}
+
+@keyframes view-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .view-transition { animation: none; }
+}

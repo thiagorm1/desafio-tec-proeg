@@ -1,0 +1,7 @@
+.task-card footer { align-items: center; }
+.task-card .task-meta { display: flex; align-items: center; gap: .45rem; }
+.assignee-avatars { display: flex; align-items: center; padding-left: .12rem; }
+.assignee-avatars i { display: grid; place-items: center; width: 1.3rem; height: 1.3rem; margin-left: -.12rem; border: 1.5px solid #fff; border-radius: 50%; background: #1d4ed8; color: #fff; font-size: .48rem; font-style: normal; font-weight: 700; letter-spacing: -.03em; }
+.assignee-avatars i:nth-child(2n) { background: #0f766e; }
+.assignee-avatars i:nth-child(3n) { background: #b45309; }
+.assignee-avatars i:nth-child(n+4) { display: none; }

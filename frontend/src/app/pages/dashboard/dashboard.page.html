@@ -1,0 +1,750 @@
+<div class="workspace">
+  <aside class="side-rail">
+    <a class="brand" href="/" aria-label="Portal Acadêmico PROEG"
+      ><span class="brand-mark">P</span
+      ><span><strong>PROEG</strong><small>Portal Acadêmico</small></span></a
+    >
+    <nav aria-label="Visualizações">
+      <p>Visualizações</p>
+      <button [class.active]="activeView() === 'inicio'" (click)="setView('inicio')">Início</button
+      ><button [class.active]="activeView() === 'tarefas'" (click)="setView('tarefas')">
+        Quadro de tarefas</button
+      ><button [class.active]="activeView() === 'lista'" (click)="setView('lista')">
+        Lista de tarefas</button
+      ><button [class.active]="activeView() === 'projetos'" (click)="setView('projetos')">
+        Projetos</button
+      ><button [class.active]="activeView() === 'categorias'" (click)="setView('categorias')">
+        Categorias</button
+      ><button [class.active]="activeView() === 'perfil'" (click)="setView('perfil')">
+        Perfil
+      </button>
+    </nav>
+    <section class="project-nav">
+      <div class="nav-section-heading">
+        <p>Projetos</p>
+        <span>{{ projects().length }}</span>
+      </div>
+      <button [class.active]="selectedProjectId() === null" (click)="selectProject(null)">
+        <i></i><span>Todos os projetos</span><b>{{ tasks().length }}</b>
+      </button>
+      @for (project of projects(); track project.id) {
+        <button
+          [class.active]="selectedProjectId() === project.id"
+          (click)="selectProject(project.id)"
+        >
+          <i></i><span>{{ project.title }}</span
+          ><b>{{ project.tasks_count ?? 0 }}</b>
+        </button>
+      }
+    </section>
+    <section class="deadline-summary">
+      <strong>Resumo de tarefas</strong>
+      <p>{{ tasks().length }} atividades cadastradas nos seus projetos.</p>
+    </section>
+    <div class="account">
+      <span>{{ auth.user()?.name }}</span
+      ><button (click)="auth.logout()">Sair</button>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <header class="workspace-header">
+      <div>
+        <h1>
+          {{
+            selectedProject()?.title ??
+              (activeView() === 'inicio'
+                ? 'Início'
+                : activeView() === 'tarefas'
+                  ? 'Quadro de tarefas'
+                  : activeView() === 'lista'
+                    ? 'Lista de tarefas'
+                    : activeView() === 'projetos'
+                      ? 'Projetos'
+                      : activeView() === 'categorias'
+                        ? 'Categorias'
+                        : 'Perfil')
+          }}
+        </h1>
+        <p>
+          {{
+            activeView() === 'inicio'
+              ? 'Visão geral das atividades, prazos e projetos do seu espaço de trabalho.'
+              : activeView() === 'perfil'
+                ? 'Dados da conta e informações do seu espaço de trabalho.'
+                : activeView() === 'lista'
+                  ? 'Lista completa com filtros por projeto, status, prioridade e prazo.'
+                  : activeView() === 'categorias'
+                    ? 'Organize etiquetas para classificar as tarefas dos projetos.'
+                    : activeView() === 'projetos'
+                      ? 'Acompanhe frentes de trabalho, progresso e próximas entregas.'
+                      : (selectedProject()?.description ??
+                        'Organize atividades, prazos e categorias em fluxo contínuo.')
+          }}
+        </p>
+      </div>
+      @if (activeView() === 'tarefas') {
+        <button class="new-task" (click)="taskFormOpen.set(!taskFormOpen())">
+          {{ taskFormOpen() ? 'Fechar formulário' : 'Nova tarefa' }}
+        </button>
+      } @else if (activeView() === 'categorias') {
+        <button class="new-task" (click)="categoryFormOpen.set(!categoryFormOpen())">
+          {{ categoryFormOpen() ? 'Fechar formulário' : 'Nova categoria' }}
+        </button>
+      } @else if (activeView() === 'projetos') {
+        <button class="new-task" (click)="projectFormOpen.set(!projectFormOpen())">
+          {{ projectFormOpen() ? 'Fechar formulário' : 'Novo projeto' }}
+        </button>
+      }
+    </header>
+    @if (notice()) {
+      <p class="notice" role="status">{{ notice() }}</p>
+    }
+    @if (loading()) {
+      <div class="loading">Carregando os dados do projeto…</div>
+    } @else {
+      @for (view of [activeView()]; track view) {
+        <div class="view-transition">
+      @if (activeView() === 'inicio') {
+        <section class="home-stats" aria-label="Resumo das tarefas">
+          <article>
+            <span>Total de tarefas</span><strong>{{ tasks().length }}</strong
+            ><button (click)="setView('lista')">Ver lista</button>
+          </article>
+          <article>
+            <span>Pendentes</span><strong>{{ taskStatusCount('pendente') }}</strong
+            ><button (click)="setView('tarefas')">Abrir quadro</button>
+          </article>
+          <article>
+            <span>Em andamento</span><strong>{{ taskStatusCount('em_andamento') }}</strong
+            ><button (click)="setView('tarefas')">Abrir quadro</button>
+          </article>
+          <article>
+            <span>Concluídas</span><strong>{{ taskStatusCount('concluida') }}</strong
+            ><button (click)="setView('lista')">Ver lista</button>
+          </article>
+        </section>
+        <section class="home-overview">
+          <article class="status-overview">
+            <header>
+              <div>
+                <h2>Distribuição atual</h2>
+                <p>Tarefas por etapa no momento.</p>
+              </div>
+              <strong>{{ activeTasksCount() }} ativas</strong>
+            </header>
+            <div class="status-bars">
+              <div>
+                <span>Pendentes</span
+                ><i><b class="pending" [style.width.%]="taskStatusPercent('pendente')"></b></i
+                ><strong>{{ taskStatusCount('pendente') }}</strong>
+              </div>
+              <div>
+                <span>Em andamento</span
+                ><i><b class="progress" [style.width.%]="taskStatusPercent('em_andamento')"></b></i
+                ><strong>{{ taskStatusCount('em_andamento') }}</strong>
+              </div>
+              <div>
+                <span>Concluídas</span
+                ><i><b class="complete" [style.width.%]="taskStatusPercent('concluida')"></b></i
+                ><strong>{{ taskStatusCount('concluida') }}</strong>
+              </div>
+            </div>
+          </article>
+          <article class="project-summary">
+            <header>
+              <h2>Projetos</h2>
+              <button (click)="setView('projetos')">Abrir</button>
+            </header>
+            <div>
+              @for (project of projects(); track project.id) {
+                <button class="project-summary-row" (click)="openProject(project)">
+                  <span>{{ project.title }}</span
+                  ><strong
+                    >{{ projectDoneCount(project) }}/{{ projectTasks(project).length }}</strong
+                  ><i><b [style.width.%]="projectProgress(project)"></b></i>
+                </button>
+              } @empty {
+                <p class="empty">Nenhum projeto cadastrado.</p>
+              }
+            </div>
+          </article>
+        </section>
+        <section class="upcoming-deadlines" aria-label="Prazos próximos">
+          <header>
+            <div>
+              <h2>Prazos próximos</h2>
+              <p>Atividades pendentes em ordem de vencimento.</p>
+            </div>
+            <button (click)="setView('lista')">Ver todas</button>
+          </header>
+          <div class="deadline-list">
+            @for (task of upcomingTasks(); track task.id) {
+              <article>
+                <div>
+                  <div>
+                    <h3>{{ task.title }}</h3>
+                    <p>{{ projectTitleFor(task) }}</p>
+                  </div>
+                  <div class="deadline-tags">
+                    @for (category of task.categories; track category.id) {
+                      <span>{{ category.description }}</span>
+                    }
+                  </div>
+                </div>
+                <div class="deadline-action">
+                  <time>{{ task.due_date | date: 'dd/MM/yyyy' }}</time
+                  ><button (click)="markTaskDone(task)">Concluir</button>
+                </div>
+              </article>
+            } @empty {
+              <p class="empty">Não há tarefas pendentes com prazo.</p>
+            }
+          </div>
+        </section>
+      } @else if (activeView() === 'tarefas') {
+        <section class="filters" aria-label="Filtros">
+          <label
+            ><span>Buscar</span
+            ><input
+              type="search"
+              placeholder="Buscar tarefas"
+              [ngModel]="searchTerm()"
+              (ngModelChange)="setSearchTerm($event)"
+          /></label>
+          <div class="filter-chips">
+            <button [class.active]="categoryFilter() === null" (click)="setCategoryFilter(null)">
+              Todas
+            </button>
+            @for (category of categories(); track category.id) {
+              <button
+                [class.active]="categoryFilter() === category.id"
+                (click)="setCategoryFilter(category.id)"
+              >
+                {{ category.description }}
+              </button>
+            }
+          </div>
+        </section>
+        @if (taskFormOpen()) {
+          <section class="task-form" aria-labelledby="new-task-title">
+            <header class="task-form-heading">
+              <div>
+                <span>Organização</span>
+                <h2 id="new-task-title">Nova tarefa</h2>
+                <p>Defina os pontos essenciais da atividade antes de adicioná-la ao quadro.</p>
+              </div>
+              <button
+                type="button"
+                (click)="taskFormOpen.set(false)"
+                aria-label="Fechar formulário"
+              >
+                ×
+              </button>
+            </header>
+            <form (ngSubmit)="createTask()">
+              <label class="task-title-field"
+                ><span>Título</span
+                ><input
+                  [(ngModel)]="taskTitle"
+                  name="taskTitle"
+                  placeholder="Ex.: Revisar documentação do projeto"
+                  required
+              /></label>
+              <label
+                ><span>Projeto</span
+                ><select [(ngModel)]="taskProjectId" name="taskProjectId" required>
+                  <option [ngValue]="null">Selecione um projeto</option>
+                  @for (project of projects(); track project.id) {
+                    <option [ngValue]="project.id">{{ project.title }}</option>
+                  }
+                </select></label
+              >
+              <label
+                ><span>Prioridade</span
+                ><select [(ngModel)]="taskPriority" name="taskPriority">
+                  <option value="baixa">Baixa</option>
+                  <option value="media">Média</option>
+                  <option value="alta">Alta</option>
+                </select></label
+              >
+              <label
+                ><span>Prazo</span
+                ><input [(ngModel)]="taskDueDate" name="taskDueDate" type="date" required
+              /></label>
+              <label class="task-description-field"
+                ><span>Descrição <em>opcional</em></span
+                ><textarea
+                  [(ngModel)]="taskDescription"
+                  name="taskDescription"
+                  placeholder="Inclua um breve contexto ou uma orientação para esta tarefa."
+                ></textarea>
+              </label>
+              <fieldset>
+                <legend>Categorias <em>opcional</em></legend>
+                <div class="category-options">
+                  @for (category of categories(); track category.id) {
+                    <label
+                      ><input
+                        type="checkbox"
+                        [checked]="taskCategoryIds.includes(category.id)"
+                        (change)="toggleCategory(category.id, $any($event.target).checked)"
+                      /><span>{{ category.description }}</span></label
+                    >
+                  } @empty {
+                    <p>Crie categorias para classificá-las aqui.</p>
+                  }
+                </div>
+              </fieldset>
+              <fieldset class="task-assignees">
+                <legend>Responsáveis <em>opcional</em></legend>
+                <div class="assignee-entry">
+                  <input
+                    [(ngModel)]="taskAssigneeName"
+                    name="taskAssigneeName"
+                    placeholder="Nome da pessoa"
+                    (keydown.enter)="$event.preventDefault(); addTaskAssignee()"
+                  /><button type="button" (click)="addTaskAssignee()">Adicionar</button>
+                </div>
+                @if (taskAssigneeNames.length) {
+                  <div class="assignee-selection">
+                    @for (name of taskAssigneeNames; track name) {
+                      <span
+                        ><i>{{ initials(name) }}</i
+                        >{{ name
+                        }}<button
+                          type="button"
+                          (click)="removeTaskAssignee(name)"
+                          [attr.aria-label]="'Remover ' + name"
+                        >
+                          ×
+                        </button></span
+                      >
+                    }
+                  </div>
+                }
+              </fieldset>
+              <footer>
+                <button class="cancel-task" type="button" (click)="taskFormOpen.set(false)">
+                  Cancelar</button
+                ><button class="new-task" type="submit">Criar tarefa</button>
+              </footer>
+            </form>
+          </section>
+        }
+        <section class="board" aria-label="Quadro Kanban">
+          <section class="board-column todo">
+            <header>
+              <h2>Pendentes</h2>
+              <span>{{ pendingTasks().length }}</span>
+            </header>
+            <div class="cards">
+              @for (task of pendingTasks(); track task.id) {
+                <article class="task-card">
+                  <div class="card-top">
+                    <div>
+                      @for (category of task.categories; track category.id) {
+                        <span class="tag">{{ category.description }}</span>
+                      } @empty {
+                        <span class="tag neutral">Sem categoria</span>
+                      }
+                    </div>
+                    <button aria-label="Remover tarefa" (click)="removeTask(task.id)">×</button>
+                  </div>
+                  <h3>{{ task.title }}</h3>
+                  <p>{{ task.description || 'Sem descrição.' }}</p>
+                  <footer><span>{{ priorityLabel(task.priority) }}</span><div class="task-meta"><div class="assignee-avatars">@for (assignee of task.assignees; track assignee.id) { <i [attr.aria-label]="assignee.name" [title]="assignee.name">{{ initials(assignee.name) }}</i> }</div><time>{{ task.due_date | date: 'dd/MM/yyyy' }}</time></div></footer>
+                  <select [ngModel]="task.status" (ngModelChange)="changeStatus(task, $event)">
+                    <option value="pendente">Pendente</option>
+                    <option value="em_andamento">Em andamento</option>
+                    <option value="concluida">Concluída</option>
+                  </select>
+                </article>
+              } @empty {
+                <p class="empty">Nenhuma tarefa pendente.</p>
+              }
+            </div>
+          </section>
+          <section class="board-column doing">
+            <header>
+              <h2>Em andamento</h2>
+              <span>{{ progressTasks().length }}</span>
+            </header>
+            <div class="cards">
+              @for (task of progressTasks(); track task.id) {
+                <article class="task-card featured">
+                  <div class="card-top">
+                    <div>
+                      @for (category of task.categories; track category.id) {
+                        <span class="tag">{{ category.description }}</span>
+                      } @empty {
+                        <span class="tag neutral">Sem categoria</span>
+                      }
+                    </div>
+                    <button aria-label="Remover tarefa" (click)="removeTask(task.id)">×</button>
+                  </div>
+                  <h3>{{ task.title }}</h3>
+                  <p>{{ task.description || 'Sem descrição.' }}</p>
+                  <footer><span>{{ priorityLabel(task.priority) }}</span><div class="task-meta"><div class="assignee-avatars">@for (assignee of task.assignees; track assignee.id) { <i [attr.aria-label]="assignee.name" [title]="assignee.name">{{ initials(assignee.name) }}</i> }</div><time>{{ task.due_date | date: 'dd/MM/yyyy' }}</time></div></footer>
+                  <select [ngModel]="task.status" (ngModelChange)="changeStatus(task, $event)">
+                    <option value="pendente">Pendente</option>
+                    <option value="em_andamento">Em andamento</option>
+                    <option value="concluida">Concluída</option>
+                  </select>
+                </article>
+              } @empty {
+                <p class="empty">Nenhuma tarefa em andamento.</p>
+              }
+            </div>
+          </section>
+          <section class="board-column done">
+            <header>
+              <h2>Concluídas</h2>
+              <span>{{ doneTasks().length }}</span>
+            </header>
+            <div class="cards">
+              @for (task of doneTasks(); track task.id) {
+                <article class="task-card complete">
+                  <div class="card-top">
+                    <div>
+                      @for (category of task.categories; track category.id) {
+                        <span class="tag">{{ category.description }}</span>
+                      } @empty {
+                        <span class="tag neutral">Sem categoria</span>
+                      }
+                    </div>
+                    <button aria-label="Remover tarefa" (click)="removeTask(task.id)">×</button>
+                  </div>
+                  <h3>{{ task.title }}</h3>
+                  <p>{{ task.description || 'Sem descrição.' }}</p>
+                  <footer><span>{{ priorityLabel(task.priority) }}</span><div class="task-meta"><div class="assignee-avatars">@for (assignee of task.assignees; track assignee.id) { <i [attr.aria-label]="assignee.name" [title]="assignee.name">{{ initials(assignee.name) }}</i> }</div><time>{{ task.due_date | date: 'dd/MM/yyyy' }}</time></div></footer>
+                  <select [ngModel]="task.status" (ngModelChange)="changeStatus(task, $event)">
+                    <option value="pendente">Pendente</option>
+                    <option value="em_andamento">Em andamento</option>
+                    <option value="concluida">Concluída</option>
+                  </select>
+                </article>
+              } @empty {
+                <p class="empty">Nenhuma tarefa concluída.</p>
+              }
+            </div>
+          </section>
+        </section>
+      } @else if (activeView() === 'lista') {
+        <section class="task-list-filters" aria-label="Filtros da lista de tarefas">
+          <label
+            >Buscar<input
+              type="search"
+              placeholder="Buscar tarefas"
+              [ngModel]="searchTerm()"
+              (ngModelChange)="setSearchTerm($event)" /></label
+          ><label
+            >Projeto<select [ngModel]="selectedProjectId()" (ngModelChange)="selectProject($event)">
+              <option [ngValue]="null">Todos os projetos</option>
+              @for (project of projects(); track project.id) {
+                <option [ngValue]="project.id">{{ project.title }}</option>
+              }
+            </select></label
+          ><label
+            >Status<select [ngModel]="listStatus()" (ngModelChange)="setListStatus($event)">
+              <option value="todos">Todos os status</option>
+              <option value="pendente">Pendente</option>
+              <option value="em_andamento">Em andamento</option>
+              <option value="concluida">Concluída</option>
+            </select></label
+          ><label
+            >Prioridade<select [ngModel]="listPriority()" (ngModelChange)="setListPriority($event)">
+              <option value="todas">Todas as prioridades</option>
+              <option value="alta">Alta</option>
+              <option value="media">Média</option>
+              <option value="baixa">Baixa</option>
+            </select></label
+          ><label
+            >Prazo<input
+              type="date"
+              [ngModel]="listDueDate()"
+              (ngModelChange)="setListDueDate($event)"
+          /></label>
+        </section>
+        <section class="task-table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Tarefa</th>
+                <th>Projeto</th>
+                <th>Categorias</th>
+                <th>Status</th>
+                <th>Prioridade</th>
+                <th>Prazo</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (task of listedTasks(); track task.id) {
+                <tr>
+                  <td>
+                    <div class="task-name">
+                      <span [class.done]="task.status === 'concluida'">{{ task.title }}</span
+                      ><small>{{ task.description || 'Sem descrição.' }}</small>
+                    </div>
+                  </td>
+                  <td>{{ projectTitleFor(task) }}</td>
+                  <td>
+                    <div class="table-tags">
+                      @for (category of task.categories; track category.id) {
+                        <span>{{ category.description }}</span>
+                      } @empty {
+                        <span class="empty-tag">Sem categoria</span>
+                      }
+                    </div>
+                  </td>
+                  <td>
+                    <select [ngModel]="task.status" (ngModelChange)="changeStatus(task, $event)">
+                      <option value="pendente">Pendente</option>
+                      <option value="em_andamento">Em andamento</option>
+                      <option value="concluida">Concluída</option>
+                    </select>
+                  </td>
+                  <td>
+                    <span class="priority-chip" [class.high]="task.priority === 'alta'">{{
+                      priorityLabel(task.priority)
+                    }}</span>
+                  </td>
+                  <td>
+                    <time>{{ task.due_date | date: 'dd/MM/yyyy' }}</time>
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="6" class="empty-table">
+                    Nenhuma tarefa encontrada para os filtros selecionados.
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </section>
+      } @else if (activeView() === 'projetos') {
+        @if (projectFormOpen()) {
+          <section class="project-create-form">
+            <div>
+              <h2>Novo projeto</h2>
+              <p>Crie um espaço para organizar atividades relacionadas.</p>
+            </div>
+            <form (ngSubmit)="createProject()">
+              <input
+                [(ngModel)]="projectTitle"
+                name="projectTitle"
+                placeholder="Nome do projeto"
+                required
+              /><textarea
+                [(ngModel)]="projectDescription"
+                name="projectDescription"
+                placeholder="Descrição opcional"
+              ></textarea
+              ><button class="new-task" type="submit">Criar projeto</button>
+            </form>
+          </section>
+        }
+        <section class="project-toolbar" aria-label="Filtros dos projetos">
+          <label
+            ><span>Buscar projetos</span
+            ><input
+              type="search"
+              placeholder="Buscar projetos"
+              [ngModel]="projectSearchTerm()"
+              (ngModelChange)="setProjectSearchTerm($event)"
+          /></label>
+          <div class="project-filter-chips">
+            <button
+              [class.active]="projectStageFilter() === 'todos'"
+              (click)="setProjectStageFilter('todos')"
+            >
+              Todos ({{ projects().length }})</button
+            ><button
+              [class.active]="projectStageFilter() === 'andamento'"
+              (click)="setProjectStageFilter('andamento')"
+            >
+              Em andamento</button
+            ><button
+              [class.active]="projectStageFilter() === 'planejamento'"
+              (click)="setProjectStageFilter('planejamento')"
+            >
+              Planejamento</button
+            ><button
+              [class.active]="projectStageFilter() === 'concluido'"
+              (click)="setProjectStageFilter('concluido')"
+            >
+              Concluídos
+            </button>
+          </div>
+        </section>
+        <section class="project-grid" aria-label="Lista de projetos">
+          @for (project of filteredProjects(); track project.id) {
+            <article class="project-card">
+              <div class="project-card-main">
+                <div class="project-card-top">
+                  <span
+                    class="project-stage"
+                    [class.planning]="projectStage(project) === 'planejamento'"
+                    [class.done]="projectStage(project) === 'concluido'"
+                    >{{ projectStageLabel(project) }}</span
+                  >
+                  @if (projectNearestDueDate(project); as dueDate) {
+                    <time>Próximo prazo: {{ dueDate | date: 'dd/MM' }}</time>
+                  } @else {
+                    <time>Sem prazo pendente</time>
+                  }
+                </div>
+                <h2>{{ project.title }}</h2>
+                <p>{{ project.description || 'Sem descrição.' }}</p>
+              </div>
+              <div class="project-progress">
+                <div>
+                  <span>Progresso</span
+                  ><strong
+                    >{{ projectDoneCount(project) }}/{{
+                      projectTasks(project).length
+                    }}
+                    tarefas</strong
+                  >
+                </div>
+                <div class="progress-track"><i [style.width.%]="projectProgress(project)"></i></div>
+              </div>
+              <div class="project-card-footer">
+                <div class="project-tags">
+                  @for (category of projectCategories(project); track category.id) {
+                    <span>{{ category.description }}</span>
+                  } @empty {
+                    <span class="no-tag">Sem categorias</span>
+                  }
+                </div>
+                <div class="project-actions">
+                  <button type="button" (click)="openProject(project)">Abrir quadro</button
+                  ><button class="remove-project" type="button" (click)="removeProject(project.id)">
+                    Remover
+                  </button>
+                </div>
+              </div>
+            </article>
+          } @empty {
+            <p class="empty project-empty">Nenhum projeto encontrado.</p>
+          }
+        </section>
+      } @else if (activeView() === 'categorias') {
+        @if (categoryFormOpen()) {
+          <section class="category-create-form">
+            <div>
+              <h2>Nova categoria</h2>
+              <p>Use nomes claros para facilitar a classificação das atividades.</p>
+            </div>
+            <form (ngSubmit)="createCategory()">
+              <input
+                [(ngModel)]="categoryDescription"
+                name="categoryDescription"
+                placeholder="Ex.: Documentação"
+                required
+              /><button class="new-task" type="submit">Adicionar</button>
+            </form>
+          </section>
+        }
+        <section class="category-list" aria-label="Categorias cadastradas">
+          <div class="category-list-heading">
+            <span>Categoria</span><span>Tarefas vinculadas</span><span>Ações</span>
+          </div>
+          @for (category of categories(); track category.id) {
+            <article class="category-row">
+              @if (editingCategoryId() === category.id) {
+                <form class="category-edit-form" (ngSubmit)="saveCategory(category)">
+                  <input
+                    [(ngModel)]="editingCategoryDescription"
+                    name="editingCategoryDescription"
+                    required
+                  /><span
+                    >{{ taskCountForCategory(category) }}
+                    {{ taskCountForCategory(category) === 1 ? 'tarefa' : 'tarefas' }}</span
+                  >
+                  <div>
+                    <button class="save-category" type="submit">Salvar</button
+                    ><button class="cancel-category" type="button" (click)="cancelCategoryEdit()">
+                      Cancelar
+                    </button>
+                  </div>
+                </form>
+              } @else {
+                <div class="category-name">
+                  <span class="category-dot"></span><strong>{{ category.description }}</strong>
+                </div>
+                <span class="category-count"
+                  >{{ taskCountForCategory(category) }}
+                  {{ taskCountForCategory(category) === 1 ? 'tarefa' : 'tarefas' }}</span
+                >
+                <div class="category-actions">
+                  <button type="button" (click)="beginCategoryEdit(category)">Editar</button
+                  ><button
+                    class="remove-category"
+                    type="button"
+                    (click)="removeCategory(category.id)"
+                  >
+                    Remover
+                  </button>
+                </div>
+              }
+            </article>
+          } @empty {
+            <p class="empty category-empty">
+              Nenhuma categoria cadastrada. Crie a primeira categoria para organizar as tarefas.
+            </p>
+          }
+        </section>
+      } @else {
+        <section class="profile-page" aria-label="Dados do perfil">
+          <article class="profile-identity">
+            <div class="avatar">{{ auth.user()?.name?.slice(0, 1) ?? 'U' }}</div>
+            <div>
+              <h2>{{ auth.user()?.name }}</h2>
+              <p>{{ auth.user()?.email }}</p>
+              <span>Conta autenticada</span>
+            </div>
+          </article>
+          <article class="profile-details">
+            <h2>Dados da conta</h2>
+            <dl>
+              <div>
+                <dt>Nome</dt>
+                <dd>{{ auth.user()?.name }}</dd>
+              </div>
+              <div>
+                <dt>E-mail</dt>
+                <dd>{{ auth.user()?.email }}</dd>
+              </div>
+            </dl>
+            <p class="profile-note">
+              A edição dos dados pessoais não faz parte dos endpoints atuais da API.
+            </p>
+          </article>
+          <article class="profile-stats">
+            <h2>Seu espaço de trabalho</h2>
+            <div>
+              <span
+                ><strong>{{ projects().length }}</strong> projetos</span
+              ><span
+                ><strong>{{ tasks().length }}</strong> tarefas</span
+              ><span
+                ><strong>{{ categories().length }}</strong> categorias</span
+              >
+            </div>
+          </article>
+          <article class="profile-session">
+            <div>
+              <h2>Sessão</h2>
+              <p>Encerre o acesso deste navegador com segurança.</p>
+            </div>
+            <button (click)="auth.logout()">Sair da conta</button>
+          </article>
+        </section>
+      }
+        </div>
+      }
+    }
+  </main>
+</div>
