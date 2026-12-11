@@ -1,15 +1,15 @@
 {
   "info": {
     "name": "Desafio Técnico PROEG",
-    "description": "Collection da API de Gerenciamento de Projetos e Tarefas.",
+    "description": "Fluxo completo de autenticação, projetos, categorias e tarefas.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
     { "key": "baseUrl", "value": "http://localhost:8000/api" },
     { "key": "token", "value": "" },
     { "key": "projectId", "value": "" },
-    { "key": "taskId", "value": "" },
-    { "key": "categoryId", "value": "" }
+    { "key": "categoryId", "value": "" },
+    { "key": "taskId", "value": "" }
   ],
   "item": [
     {
@@ -35,35 +35,71 @@
           },
           "event": [{ "listen": "test", "script": { "exec": ["pm.collectionVariables.set('token', pm.response.json().token);"] } }]
         },
-        {
-          "name": "Perfil",
-          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/me" }
-        },
-        {
-          "name": "Logout",
-          "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/logout" }
-        }
+        { "name": "Perfil", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/me" } },
+        { "name": "Logout", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/logout" } }
       ]
     },
     {
       "name": "Projetos",
       "item": [
         { "name": "Listar", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/projects" } },
-        { "name": "Criar", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"title\": \"Meu projeto\",\n  \"description\": \"Descrição opcional\"\n}" }, "url": "{{baseUrl}}/projects" } }
+        {
+          "name": "Criar",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"title\": \"Meu projeto\",\n  \"description\": \"Descrição opcional\"\n}" },
+            "url": "{{baseUrl}}/projects"
+          },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.collectionVariables.set('projectId', pm.response.json().data.id);"] } }]
+        },
+        { "name": "Consultar", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/projects/{{projectId}}" } },
+        { "name": "Atualizar", "request": { "method": "PATCH", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"title\": \"Projeto atualizado\"\n}" }, "url": "{{baseUrl}}/projects/{{projectId}}" } },
       ]
     },
     {
       "name": "Categorias",
       "item": [
         { "name": "Listar", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/categories" } },
-        { "name": "Criar", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"description\": \"Backend\"\n}" }, "url": "{{baseUrl}}/categories" } }
+        {
+          "name": "Criar",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"description\": \"Backend\"\n}" },
+            "url": "{{baseUrl}}/categories"
+          },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.collectionVariables.set('categoryId', pm.response.json().data.id);"] } }]
+        },
+        { "name": "Consultar", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/categories/{{categoryId}}" } },
+        { "name": "Atualizar", "request": { "method": "PATCH", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"description\": \"API\"\n}" }, "url": "{{baseUrl}}/categories/{{categoryId}}" } },
       ]
     },
     {
       "name": "Tarefas",
       "item": [
         { "name": "Listar", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/tasks?status=pendente" } },
-        { "name": "Criar", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"project_id\": {{projectId}},\n  \"title\": \"Implementar autenticação\",\n  \"description\": \"Usar Sanctum\",\n  \"status\": \"pendente\",\n  \"priority\": \"alta\",\n  \"due_date\": \"2027-01-10 12:00:00\",\n  \"category_ids\": [{{categoryId}}],\n  \"assignees\": [{ \"name\": \"Ana Silva\" }]\n}" }, "url": "{{baseUrl}}/tasks" } }
+        {
+          "name": "Criar",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"project_id\": {{projectId}},\n  \"title\": \"Implementar autenticação\",\n  \"description\": \"Usar Sanctum\",\n  \"status\": \"pendente\",\n  \"priority\": \"alta\",\n  \"due_date\": \"2027-01-10 12:00:00\",\n  \"category_ids\": [{{categoryId}}],\n  \"assignees\": [{ \"name\": \"Ana Silva\" }]\n}" },
+            "url": "{{baseUrl}}/tasks"
+          },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.collectionVariables.set('taskId', pm.response.json().data.id);"] } }]
+        },
+        { "name": "Consultar", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/tasks/{{taskId}}" } },
+        { "name": "Atualizar", "request": { "method": "PATCH", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"status\": \"em_andamento\",\n  \"assignees\": [{ \"name\": \"Bruno Costa\" }]\n}" }, "url": "{{baseUrl}}/tasks/{{taskId}}" } },
+        { "name": "Excluir", "request": { "method": "DELETE", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/tasks/{{taskId}}" } }
+      ]
+    },
+    {
+      "name": "Limpeza",
+      "item": [
+        { "name": "Excluir tarefa", "request": { "method": "DELETE", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/tasks/{{taskId}}" } },
+        { "name": "Excluir categoria", "request": { "method": "DELETE", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/categories/{{categoryId}}" } },
+        { "name": "Excluir projeto", "request": { "method": "DELETE", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/projects/{{projectId}}" } }
       ]
     }
   ]
