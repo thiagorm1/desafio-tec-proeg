@@ -26,11 +26,14 @@ Pré-requisitos: Docker Desktop e Docker Compose.
 
 ~~~powershell
 Copy-Item .env.example .env
+docker compose run --rm --no-deps -v "${PWD}:/var/www/html" app php artisan key:generate
 docker compose up -d --build
 docker compose exec app php artisan migrate --force
 ~~~
 
-O Compose usa MySQL. Para executar o portal:
+O Compose usa MySQL e publica a API em http://localhost:8000 e o portal estático em http://localhost:4200.
+
+Para desenvolver o portal com recarregamento automático, mantenha a API ativa e execute:
 
 ~~~powershell
 cd frontend
@@ -115,6 +118,13 @@ O campo opcional assignees aceita até dez objetos com nome, e é devolvido em c
 ~~~
 
 Ao atualizar uma tarefa com assignees, a lista de responsáveis existente é substituída pela lista enviada.
+
+### Decisões de schema
+
+- categories possui user_id para manter as categorias privadas ao usuário que as criou.
+- task_assignees guarda os nomes dos responsáveis; não existe busca ou exposição de contas de outros usuários.
+- due_date é obrigatório para que o quadro e a página inicial possam ordenar os prazos.
+- Uma tarefa pode ter várias categorias pela tabela category_task.
 
 ## Testes
 
