@@ -34,7 +34,7 @@ export class DashboardPage {
   protected readonly pendingTasks = computed(() => this.visibleTasks().filter((task) => task.status === 'pendente'));
   protected readonly progressTasks = computed(() => this.visibleTasks().filter((task) => task.status === 'em_andamento'));
   protected readonly doneTasks = computed(() => this.visibleTasks().filter((task) => task.status === 'concluida'));
-  protected readonly listedTasks = computed(() => this.visibleTasks().filter((task) => (this.listStatus() === 'todos' || task.status === this.listStatus()) && (this.listPriority() === 'todas' || task.priority === this.listPriority()) && (!this.listDueDate() || task.due_date === this.listDueDate())));
+  protected readonly listedTasks = computed(() => this.visibleTasks().filter((task) => (this.listStatus() === 'todos' || task.status === this.listStatus()) && (this.listPriority() === 'todas' || task.priority === this.listPriority()) && (!this.listDueDate() || task.due_date.slice(0, 10) === this.listDueDate())));
   protected readonly upcomingTasks = computed(() => this.tasks().filter((task) => task.status !== 'concluida').slice().sort((a, b) => a.due_date.localeCompare(b.due_date)).slice(0, 5));
   protected readonly activeTasksCount = computed(() => this.tasks().filter((task) => task.status !== 'concluida').length);
   protected readonly filteredProjects = computed(() => {
@@ -51,7 +51,7 @@ export class DashboardPage {
   protected load(): void {
     this.loading.set(true);
     forkJoin({ projects: this.api.projects(), tasks: this.api.tasks(), categories: this.api.categories() }).subscribe({
-      next: ({ projects, tasks, categories }) => { this.projects.set(projects.data); this.tasks.set(tasks.data); this.categories.set(categories.data); this.loading.set(false); },
+      next: ({ projects, tasks, categories }) => { this.projects.set(projects); this.tasks.set(tasks); this.categories.set(categories); this.loading.set(false); },
       error: () => { this.notice.set('Não foi possível carregar seus dados. Entre novamente e tente de novo.'); this.loading.set(false); },
     });
   }
