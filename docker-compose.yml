@@ -27,6 +27,14 @@ services:
     depends_on:
       - app
 
+  frontend:
+    build:
+      context: ./frontend
+    ports:
+      - "4200:80"
+    depends_on:
+      - nginx
+
   mysql:
     image: mysql:8.4
     environment:

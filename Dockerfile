@@ -3,7 +3,7 @@ FROM composer:2 AS vendor
 WORKDIR /app
 
 COPY . .
-RUN composer install --no-interaction --prefer-dist --optimize-autoloader
+RUN composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader
 
 FROM php:8.5-fpm-alpine
 
