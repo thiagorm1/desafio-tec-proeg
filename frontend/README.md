@@ -1,59 +1,50 @@
-# Frontend
+# Frontend do Portal Acadêmico PROEG
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.3.1.
+Portal Angular para a API de projetos e tarefas.
 
-## Development server
+## Pré-requisitos
 
-To start a local development server, run:
+- Node.js 22+
+- npm
+- API Laravel em http://localhost:8000
 
-```bash
-ng serve
-```
+## Instalação
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+~~~powershell
+npm install
+npm start
+~~~
 
-## Code scaffolding
+Abra http://localhost:4200. O arquivo proxy.conf.json encaminha /api para a API Laravel.
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+## Funcionalidades
 
-```bash
-ng generate component component-name
-```
+- Login e cadastro com token Sanctum.
+- Limpeza da sessão e retorno ao login após resposta 401.
+- Página inicial com totais, prazos e avanço dos projetos.
+- Quadro Kanban para tarefas pendentes, em andamento e concluídas.
+- Lista de tarefas com filtros.
+- Gestão de projetos, categorias e perfil.
+- Responsáveis por tarefa e avatares por iniciais no quadro.
+- Animação curta na troca de abas.
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+## Comandos
 
-```bash
-ng generate --help
-```
+| Comando | Finalidade |
+| --- | --- |
+| npm start | Inicia o servidor de desenvolvimento |
+| npm run build | Gera a versão de produção em dist/frontend |
+| npx ng test --watch=false | Executa os testes uma vez |
 
-## Building
+## Estrutura
 
-To build the project run:
+~~~text
+src/app/
+├── core/                 Cliente HTTP, modelos e autenticação
+├── pages/auth/           Login e cadastro
+└── pages/dashboard/      Início, Kanban, lista, projetos, categorias e perfil
+~~~
 
-```bash
-ng build
-```
+## Responsáveis
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+No formulário de tarefa, escreva um nome em Responsáveis e clique em Adicionar. A API recebe os dados no campo assignees e o Kanban exibe os avatares formados pelas iniciais.

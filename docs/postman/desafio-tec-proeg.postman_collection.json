@@ -63,7 +63,7 @@
       "name": "Tarefas",
       "item": [
         { "name": "Listar", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/tasks?status=pendente" } },
-        { "name": "Criar", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"project_id\": {{projectId}},\n  \"title\": \"Implementar autenticação\",\n  \"description\": \"Usar Sanctum\",\n  \"status\": \"pendente\",\n  \"priority\": \"alta\",\n  \"due_date\": \"2027-01-10 12:00:00\",\n  \"category_ids\": [{{categoryId}}]\n}" }, "url": "{{baseUrl}}/tasks" } }
+        { "name": "Criar", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"project_id\": {{projectId}},\n  \"title\": \"Implementar autenticação\",\n  \"description\": \"Usar Sanctum\",\n  \"status\": \"pendente\",\n  \"priority\": \"alta\",\n  \"due_date\": \"2027-01-10 12:00:00\",\n  \"category_ids\": [{{categoryId}}],\n  \"assignees\": [{ \"name\": \"Ana Silva\" }]\n}" }, "url": "{{baseUrl}}/tasks" } }
       ]
     }
   ]

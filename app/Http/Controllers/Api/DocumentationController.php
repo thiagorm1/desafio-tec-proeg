@@ -4,23 +4,15 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
+use Illuminate\View\View;
 
 class DocumentationController extends Controller
 {
-    public function index(): JsonResponse
+    public function index(): View
     {
-        return response()->json([
-            'name' => 'API de Gerenciamento de Projetos e Tarefas',
-            'version' => 'v1',
-            'openapi_url' => url('/api/documentation/openapi'),
-            'resources' => [
-                'register' => '/api/register',
-                'login' => '/api/login',
-                'profile' => '/api/me',
-                'projects' => '/api/projects',
-                'tasks' => '/api/tasks',
-                'categories' => '/api/categories',
-            ],
+        return view('documentation', [
+            'openApiUrl' => url('/api/documentation/openapi'),
+            'portalUrl' => 'http://localhost:4200',
         ]);
     }
 
@@ -31,7 +23,7 @@ class DocumentationController extends Controller
             'info' => [
                 'title' => 'API de Gerenciamento de Projetos e Tarefas',
                 'version' => '1.0.0',
-                'description' => 'Documentação inicial dos recursos da API.',
+                'description' => 'Documentação dos recursos de projetos, tarefas, categorias e responsáveis.',
             ],
             'servers' => [['url' => url('/api')]],
             'components' => [

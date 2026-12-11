@@ -1,112 +1,139 @@
-# API de Gerenciamento de Projetos e Tarefas
+# Portal Acadêmico PROEG
 
-API REST em Laravel para o desafio técnico da PROEG/UFPA. Cada usuário possui seus próprios projetos, tarefas e categorias; tokens Sanctum protegem todos os recursos privados.
+Aplicação para organizar projetos, tarefas e categorias. O repositório contém uma API Laravel e um portal Angular. Cada usuário acessa apenas seus próprios dados por meio de tokens Sanctum.
 
-## Tecnologias
+## Componentes
 
-- PHP 8.5+
-- Laravel 13
-- Laravel Sanctum
-- SQLite para desenvolvimento local
-- Docker, Nginx e MySQL 8.4
+| Componente | Tecnologia | Endereço |
+| --- | --- | --- |
+| API | PHP 8.5, Laravel 13 e Sanctum | http://localhost:8000 |
+| Documentação visual | Blade | http://localhost:8000/api/documentation |
+| OpenAPI | JSON | http://localhost:8000/api/documentation/openapi |
+| Portal | Angular 22 | http://localhost:4200 |
 
 ## Recursos
 
-- Cadastro, login, logout e perfil autenticado.
+- Login, cadastro, logout e perfil autenticado.
 - CRUD de projetos, tarefas e categorias.
-- Relação muitos-para-muitos entre tarefas e categorias.
-- Filtros de tarefas por projeto, status, prioridade e prazo.
-- Policies que isolam os dados de cada usuário.
-- OpenAPI inicial e collection Postman.
+- Quadro Kanban e lista filtrável de tarefas.
+- Página inicial com prazos próximos e avanço dos projetos.
+- Responsáveis opcionais por tarefa, exibidos como avatares de iniciais.
+- Isolamento de dados por usuário com policies.
 
-## Instalação local
+## Execução com Docker
 
-```bash
-git clone https://github.com/thiagorm1/desafio-tec-proeg.git
-cd desafio-tec-proeg
-cp .env.example .env
+Pré-requisitos: Docker Desktop e Docker Compose.
+
+~~~powershell
+Copy-Item .env.example .env
+docker compose up -d --build
+docker compose exec app php artisan migrate --force
+~~~
+
+O Compose usa MySQL. Para executar o portal:
+
+~~~powershell
+cd frontend
+npm install
+npm start
+~~~
+
+O Angular encaminha chamadas iniciadas por /api para a API em http://localhost:8000.
+
+## Execução sem Docker
+
+Pré-requisitos: PHP 8.5+, Composer, Node.js 22+ e npm.
+
+~~~powershell
+Copy-Item .env.example .env
 composer install
 php artisan key:generate
 php artisan migrate
 php artisan serve
-```
+~~~
 
-No PowerShell, substitua `cp` por `Copy-Item`. A API estará em `http://localhost:8000`.
+O banco local padrão é SQLite, em database/database.sqlite. O Docker usa MySQL, portanto os dois ambientes possuem dados independentes. Ao trocar de ambiente, crie uma conta ou faça login novamente.
 
-O banco padrão é SQLite, em `database/database.sqlite`. Para usar MySQL localmente, ajuste no `.env`:
+## Uso do portal
 
-```env
-DB_CONNECTION=mysql
-DB_HOST=127.0.0.1
-DB_PORT=3306
-DB_DATABASE=desafio_tecnico
-DB_USERNAME=root
-DB_PASSWORD=
-```
+1. Acesse http://localhost:4200 e crie uma conta.
+2. Crie um projeto na aba Projetos.
+3. Crie categorias, se necessário.
+4. No Quadro de tarefas, informe título, projeto, prazo, categorias e responsáveis.
+5. Os responsáveis aparecem como avatares de iniciais no cartão da tarefa.
 
-## Docker
+Quando a API responde 401, o portal remove o token expirado e volta para a tela de login.
 
-```bash
-cp .env.example .env
-docker compose up -d --build
-docker compose exec app php artisan migrate --force
-```
+## API
 
-A API ficará disponível em `http://localhost:8000`. O Compose fornece MySQL com banco `desafio_tecnico`, usuário `desafio` e senha `desafio_secret`. Para encerrar e remover os volumes:
-
-```bash
-docker compose down -v
-```
-
-## Autenticação
-
-Registre um usuário ou faça login e envie o token em todas as rotas privadas:
-
-```http
-Authorization: Bearer <token>
-```
+Rotas públicas:
 
 | Método | Rota | Descrição |
 | --- | --- | --- |
-| POST | `/api/register` | Cria uma conta e retorna token |
-| POST | `/api/login` | Autentica e retorna token |
-| POST | `/api/logout` | Revoga os tokens do usuário |
-| GET | `/api/me` | Retorna o perfil autenticado |
-| GET, POST | `/api/projects` | Lista/cria projetos |
-| GET, PATCH, DELETE | `/api/projects/{project}` | Consulta/altera/exclui projeto |
-| GET, POST | `/api/tasks` | Lista/cria tarefas |
-| GET, PATCH, DELETE | `/api/tasks/{task}` | Consulta/altera/exclui tarefa |
-| GET, POST | `/api/categories` | Lista/cria categorias |
-| GET, PATCH, DELETE | `/api/categories/{category}` | Consulta/altera/exclui categoria |
+| POST | /api/register | Cria uma conta e retorna token |
+| POST | /api/login | Autentica e retorna token |
 
-### Filtros de tarefas
+Rotas autenticadas:
 
-Use parâmetros opcionais em `GET /api/tasks`:
+| Método | Rota | Descrição |
+| --- | --- | --- |
+| POST | /api/logout | Revoga os tokens do usuário |
+| GET | /api/me | Retorna o perfil |
+| GET, POST | /api/projects | Lista ou cria projetos |
+| GET, PATCH, DELETE | /api/projects/{id} | Consulta, altera ou exclui projetos |
+| GET, POST | /api/tasks | Lista ou cria tarefas |
+| GET, PATCH, DELETE | /api/tasks/{id} | Consulta, altera ou exclui tarefas |
+| GET, POST | /api/categories | Lista ou cria categorias |
+| GET, PATCH, DELETE | /api/categories/{id} | Consulta, altera ou exclui categorias |
 
-```text
-?project_id=1&status=pendente&priority=alta&due_date=2027-01-10
-```
+Envie o token em todas as rotas privadas:
 
-Valores aceitos:
+~~~http
+Authorization: Bearer SEU_TOKEN
+Accept: application/json
+~~~
 
-- Status: `pendente`, `em_andamento`, `concluida`.
-- Prioridade: `baixa`, `media`, `alta`.
+Filtros de tarefas:
 
-## Documentação e Postman
+~~~text
+GET /api/tasks?project_id=1&status=pendente&priority=alta&due_date=2026-12-20
+~~~
 
-- Resumo: `GET /api/documentation`
-- OpenAPI JSON: `GET /api/documentation/openapi`
-- Collection: [docs/postman/desafio-tec-proeg.postman_collection.json](docs/postman/desafio-tec-proeg.postman_collection.json)
+Os valores de status são pendente, em_andamento e concluida. As prioridades são baixa, media e alta.
 
-Após importar a collection, execute **Cadastrar** ou **Login**; ela salva automaticamente o token na variável `token`.
+### Responsáveis
 
-## Testes e qualidade
+O campo opcional assignees aceita até dez objetos com nome, e é devolvido em cada tarefa:
 
-```bash
+~~~json
+{
+  "assignees": [
+    { "name": "Ana Silva" },
+    { "name": "Bruno Costa" }
+  ]
+}
+~~~
+
+Ao atualizar uma tarefa com assignees, a lista de responsáveis existente é substituída pela lista enviada.
+
+## Testes
+
+API:
+
+~~~powershell
 php artisan test
 ./vendor/bin/pint --format agent
-```
+~~~
 
-## Segurança
+Frontend:
 
-`.env` e o banco SQLite local não são versionados. Nunca publique credenciais reais. As rotas de login/cadastro possuem limitação de tentativas, e policies impedem acesso a dados de outros usuários.
+~~~powershell
+cd frontend
+npm run build
+npx ng test --watch=false
+~~~
+
+## Materiais adicionais
+
+- [Collection Postman](docs/postman/desafio-tec-proeg.postman_collection.json)
+- Documentação visual em http://localhost:8000/api/documentation
